@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Yesterday's Soccer Posts</title>
+    <style>
+        nav { margin-bottom: 1em; }
+        nav a { margin-right: 1em; }
+    </style>
+</head>
+<body>
+    <h1>Yesterday's Soccer Posts</h1>
+    {% if submenu %}
+        <form method="get">
+            <label for="days_ago">Show posts from 
+                <input type="number" id="days_ago" name="days_ago" min="0" max="30" value="{{ days_ago or 1 }}">
+                day(s) ago
+            </label>
+            <button type="submit">Go</button>
+        </form>
+    {% endif %}
+    <nav>
+        <span>Soccer:</span>
+        <a href="/goals"{% if submenu == "goals" %} style="font-weight:bold;"{% endif %}>Goals</a>
+        <a href="/transfers"{% if submenu == "transfers" %} style="font-weight:bold;"{% endif %}>Transfers</a>
+    </nav>
+    <ul>
+    {% if submenu == "goals" %}
+        {% for match, posts in grouped_posts.items() %}
+            <h2>{{ match }}</h2>
+            <ul>
+            {% for post in posts %}
+                <li>
+                    <small>
+                        {{ post.title }}
+                        <a href="{{ post.permalink }}" target="_blank">lint</a>
+                        <br>
+                        <a href="{{ post.url }}" target="_blank">{{ post.url }}</a>
+                        <br>
+                        <br>
+
+                    </small>
+                </li>
+            {% endfor %}
+            </ul>
+        {% endfor %}
+    {% else %}
+        <ul>
+        {% for post in posts %}
+            <li>
+                <a href="{{ post.permalink }}" target="_blank">{{ post.title }}</a>
+                <br>
+                <a href="{{ post.url }}" target="_blank">{{ post.url }}</a>
+                {% if post.player or post.team %}
+                    <div>
+                        {% if post.player %}<strong>Player:</strong> {{ post.player }}{% endif %}
+                        {% if post.team %}<strong> Team:</strong> {{ post.team }}{% endif %}
+                    </div>
+                {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+    </ul>
+</body>
+</html>

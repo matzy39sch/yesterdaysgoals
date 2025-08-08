@@ -1,0 +1,10 @@
+.venv/
+.vscode/
+__pycache__/
+.env
+*.pyc
+*.pyo
+*.pyd
+*.sqlite3
+.DS_Store
+*.egg-info/

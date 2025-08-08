@@ -1,0 +1,6 @@
+asyncpraw
+yt-dlp
+fastapi
+uvicorn
+jinja2
+python-dotenv
