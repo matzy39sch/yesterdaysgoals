@@ -9,15 +9,7 @@
 </head>
 <body>
     <h1>Yesterday's Soccer Posts</h1>
-    {% if submenu %}
-        <form method="get">
-            <label for="days_ago">Show posts from 
-                <input type="number" id="days_ago" name="days_ago" min="0" max="30" value="{{ days_ago or 1 }}">
-                day(s) ago
-            </label>
-            <button type="submit">Go</button>
-        </form>
-    {% endif %}
+    <p>Welcome to Yesterday's Soccer Posts! Here you can find the latest posts about soccer goals and transfers.</p>
     <nav>
         <span>Soccer:</span>
         <a href="/goals"{% if submenu == "goals" %} style="font-weight:bold;"{% endif %}>Goals</a>
@@ -25,19 +17,51 @@
     </nav>
     <ul>
     {% if submenu == "goals" %}
+        <form method="get">
+            <label for="showIframe">Show in iframe:
+                <input type="checkbox" id="showIframe" name="showIframe" {% if showIframe %}checked{% endif %}>
+            </label>
+            <button type="submit">Go</button>
+        </form>
         {% for match, posts in grouped_posts.items() %}
             <h2>{{ match }}</h2>
             <ul>
             {% for post in posts %}
                 <li>
                     <small>
-                        {{ post.title }}
-                        <a href="{{ post.permalink }}" target="_blank">lint</a>
+                        <a href="{{ post.permalink }}" target="_blank">{{ post.title }}</a> 
+                        Posted at {{ post.created_utc }} 
+                         
                         <br>
-                        <a href="{{ post.url }}" target="_blank">{{ post.url }}</a>
-                        <br>
-                        <br>
-
+                        {% if showIframe %}
+                            {% if "youtube.com" in post.url or "youtu.be" in post.url %}
+                                <iframe width="320" height="180"
+                                    src="https://www.youtube.com/embed/{{ post.url | youtube_id }}"
+                                    frameborder="0" allowfullscreen></iframe>
+                            {% elif post.direct_video_url %}
+                                    <video controls>
+                                        <source src="{{ post.direct_video_url }}">
+                                        Your browser does not support the video tag.
+                                    </video>
+                            {% elif "streamable.com" in post.url %}
+                                <iframe src="https://streamable.com/e/{{ post.url.split('/')[-1] }}"
+                                    frameborder="0" allowfullscreen></iframe>
+                            {% elif "streamain.com" in post.url %}
+                                    <a href="{{ post.url }}" target="_blank" style="color: #007bff; font-weight: bold;">
+                                        ▶️ Watch on Streamain
+                                    </a>
+                            
+                            {% elif post.url.endswith('.mp4') or post.url.endswith('.webm') %}
+                                <video controls>
+                                    <source src="{{ post.url }}">
+                                    Your browser does not support the video tag.
+                                </video>
+                            {% else %}
+                                <a href="{{ post.url }}" target="_blank">{{ post.url }}</a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{{ post.url }}" target="_blank">{{ post.url }}</a>
+                        {% endif %}
                     </small>
                 </li>
             {% endfor %}
